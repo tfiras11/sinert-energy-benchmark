@@ -165,7 +165,7 @@ def run_ml(data, col: Collector):
             pass
         print(f"  XGB target {k + 1}/4 done ({time.time() - t0:.0f}s cumulated)")
     dt = time.time() - t0
-    pv, pt = split_out(np.concatenate(preds, axis=1).astype(np.float32))
+    pv, pt = split_out(np.stack(preds, axis=-1).astype(np.float32))
     col.add("XGBoost", "Machine Learning", y_true, pv, pt, n_params, dt)
 
     # ---- LightGBM: sequential per-target wrapper on PCA features ----------
@@ -184,7 +184,7 @@ def run_ml(data, col: Collector):
                             for b in wrap.estimators_))
         print(f"  LGBM target {k + 1}/4 done ({time.time() - t0:.0f}s cumulated)")
     dt = time.time() - t0
-    pv, pt = split_out(np.concatenate(preds, axis=1).astype(np.float32))
+    pv, pt = split_out(np.stack(preds, axis=-1).astype(np.float32))
     col.add("LightGBM", "Machine Learning", y_true, pv, pt, n_params, dt)
 
     # ---- SVR: same PCA features, sequential wrapper -------------------------
@@ -200,7 +200,7 @@ def run_ml(data, col: Collector):
         n_sv += sum(len(e.support_) for e in wrap.estimators_)
         print(f"  SVR target {k + 1}/4 done ({time.time() - t0:.0f}s cumulated)")
     dt = time.time() - t0
-    pv, pt = split_out(np.concatenate(preds, axis=1).astype(np.float32))
+    pv, pt = split_out(np.stack(preds, axis=-1).astype(np.float32))
     col.add("SVR", "Machine Learning", y_true, pv, pt, int(n_sv * 65), dt)
 
 
